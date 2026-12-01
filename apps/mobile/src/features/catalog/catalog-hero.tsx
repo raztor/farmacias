@@ -16,7 +16,7 @@ export function CatalogHero() {
     <View className="gap-5 overflow-hidden rounded-xl bg-primary p-6 shadow-sm dark:bg-primary-dark">
       <View
         aria-hidden
-        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-primary-foreground opacity-10 dark:bg-primary-foreground-dark"
+        className="pointer-events-none absolute right-0 top-0 h-28 w-28 rounded-bl-full bg-primary-foreground opacity-10 dark:bg-primary-foreground-dark"
       />
       <View className="flex-row items-center gap-3">
         <BrandMark inverse />
