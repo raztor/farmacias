@@ -40,7 +40,7 @@ export function Notice({
       aria-live={announce === "alert" ? "assertive" : "polite"}
       {...props}
       className={cn(
-        "gap-3 rounded-lg border bg-card p-4 dark:bg-card-dark",
+        "gap-3 rounded-xl border bg-card p-4 dark:bg-card-dark",
         classes.border,
         className,
       )}

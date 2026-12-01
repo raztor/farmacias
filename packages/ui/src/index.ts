@@ -1,3 +1,9 @@
+export {
+  BRAND_MARK_SIZES,
+  BrandMark,
+  type BrandMarkProps,
+  type BrandMarkSize,
+} from "./components/brand-mark/brand-mark";
 export { Button, type ButtonProps } from "./components/button/button";
 export {
   BUTTON_SIZES,

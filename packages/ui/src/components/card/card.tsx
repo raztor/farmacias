@@ -13,7 +13,7 @@ export function Card({ className, ...props }: CardProps) {
     <View
       {...props}
       className={cn(
-        "rounded-lg border border-border bg-card shadow-sm dark:border-border-dark dark:bg-card-dark",
+        "rounded-xl border border-border bg-card shadow-sm dark:border-border-dark dark:bg-card-dark",
         className,
       )}
     />
