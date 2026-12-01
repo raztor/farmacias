@@ -1,4 +1,4 @@
-import { Heading, Screen, Text } from "@repo/ui";
+import { BrandMark, Card, CardContent, Heading, Screen, Text } from "@repo/ui";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
@@ -10,19 +10,27 @@ type AuthScreenProps = Readonly<{
   children: ReactNode;
 }>;
 
-/** Layout of the sign-in screen. */
+/** Layout of the sign-in screen: pharmacy mark, title and the form on a card. */
 export function AuthScreen(props: AuthScreenProps) {
   return (
     <Screen
       scroll
+      topInset={false}
       bottomInset={false}
-      contentClassName="w-full max-w-md self-center justify-center gap-8"
+      contentClassName="w-full max-w-md self-center justify-center gap-6 py-8"
     >
-      <View className="gap-2">
-        <Heading>{props.title}</Heading>
-        <Text variant="muted">{props.description}</Text>
+      <View className="items-center gap-4">
+        <BrandMark size="lg" />
+        <View className="items-center gap-2">
+          <Heading className="text-center">{props.title}</Heading>
+          <Text variant="muted" className="text-center">
+            {props.description}
+          </Text>
+        </View>
       </View>
-      {props.children}
+      <Card>
+        <CardContent className="pt-6">{props.children}</CardContent>
+      </Card>
       <Text variant="muted" className="text-center" testID="auth-footer">
         {props.footerText}
       </Text>

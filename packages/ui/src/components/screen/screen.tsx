@@ -14,6 +14,11 @@ export type ScreenProps = ComponentProps<typeof View> & {
    * navigation bar) below the screen already handles it.
    */
   bottomInset?: boolean;
+  /**
+   * Adds the top safe-area inset. Defaults to `true`; turn it off when a header above the screen
+   * (e.g. the app bar) already handles it.
+   */
+  topInset?: boolean;
 };
 
 const CONTENT_CLASSES = "gap-4 p-4";
@@ -29,6 +34,7 @@ export function Screen({
   className,
   contentClassName,
   bottomInset = true,
+  topInset = true,
   children,
   ...props
 }: ScreenProps) {
@@ -36,7 +42,8 @@ export function Screen({
     <View
       {...props}
       className={cn(
-        "flex-1 bg-background pt-safe px-safe dark:bg-background-dark",
+        "flex-1 bg-background px-safe dark:bg-background-dark",
+        topInset && "pt-safe",
         bottomInset && "pb-safe",
         className,
       )}

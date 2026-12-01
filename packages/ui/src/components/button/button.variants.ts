@@ -24,7 +24,7 @@ export const BUTTON_LABEL_BASE_CLASSES = "text-center font-semibold";
 
 export const BUTTON_VARIANT_STYLES: Readonly<Record<ButtonVariant, VariantStyle>> = {
   primary: {
-    container: "bg-primary active:opacity-90 dark:bg-primary-dark",
+    container: "bg-primary shadow-sm active:opacity-90 dark:bg-primary-dark",
     label: "text-primary-foreground dark:text-primary-foreground-dark",
     spinner: "primary-foreground",
   },
@@ -35,7 +35,7 @@ export const BUTTON_VARIANT_STYLES: Readonly<Record<ButtonVariant, VariantStyle>
   },
   outline: {
     container:
-      "border border-input bg-background active:bg-accent dark:border-input-dark dark:bg-background-dark dark:active:bg-accent-dark",
+      "border border-input bg-card active:bg-accent dark:border-input-dark dark:bg-card-dark dark:active:bg-accent-dark",
     label: "text-foreground dark:text-foreground-dark",
     spinner: "foreground",
   },
@@ -52,7 +52,7 @@ export const BUTTON_VARIANT_STYLES: Readonly<Record<ButtonVariant, VariantStyle>
 };
 
 export const BUTTON_SIZE_STYLES: Readonly<Record<ButtonSize, SizeStyle>> = {
-  sm: { container: "min-h-9 gap-1.5 rounded-md px-3 py-1.5", label: "text-sm" },
-  md: { container: "min-h-11 gap-2 rounded-md px-4 py-2", label: "text-base" },
-  lg: { container: "min-h-12 gap-2 rounded-lg px-6 py-2.5", label: "text-lg" },
+  sm: { container: "min-h-9 gap-1.5 rounded-full px-4 py-1.5", label: "text-sm" },
+  md: { container: "min-h-11 gap-2 rounded-full px-5 py-2", label: "text-base" },
+  lg: { container: "min-h-12 gap-2 rounded-full px-7 py-2.5", label: "text-lg" },
 };

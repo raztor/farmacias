@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 
 import { useAuthState } from "../features/auth";
+import { AppHeader } from "../components/app-header";
 import { AppNav } from "../features/navigation";
 import { Sentry, initSentry } from "../lib/sentry";
 import { keepSplashVisible, useHideSplashWhenReady } from "../lib/splash";
@@ -32,6 +33,7 @@ function RootNavigator() {
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark">
+      <AppHeader />
       <Stack screenOptions={{ headerShown: false }} />
       <AppNav />
     </View>

@@ -1,5 +1,6 @@
 /** Modules composed by the `(admin)` routes (keeps route files within two `../` levels). */
 export { AdminNav } from "../../components/admin-nav";
+export { BrandMark } from "../../components/brand-mark";
 export { ButtonLink } from "../../components/button-link";
 export { PageHeader } from "../../components/page-header";
 export { AuditFiltersForm, AuditList, parseAuditFilters } from "../../features/audit";

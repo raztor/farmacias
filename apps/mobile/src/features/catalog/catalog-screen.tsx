@@ -1,10 +1,11 @@
 import type { ProductCategory } from "@repo/shared";
-import { Heading, Text } from "@repo/ui";
+import { Card, CardContent } from "@repo/ui";
 import { useRef, useState } from "react";
-import { type TextInputInstance, View } from "react-native";
+import type { TextInputInstance } from "react-native";
 
 import { AppScreen } from "../../components/app-screen";
 import { useDebouncedValue } from "../../lib/use-debounced-value";
+import { CatalogHero } from "./catalog-hero";
 import { CatalogResults } from "./catalog-results";
 import { CatalogSearchBox } from "./catalog-search-box";
 import { CategoryFilter } from "./category-filter";
@@ -27,14 +28,13 @@ export function CatalogScreen() {
 
   return (
     <AppScreen>
-      <View className="gap-2">
-        <Heading testID="catalog-title">Catálogo de medicamentos</Heading>
-        <Text variant="muted">
-          Revisa precios y disponibilidad de la Farmacia Comunitaria de Peñalolén.
-        </Text>
-      </View>
-      <CatalogSearchBox value={term} onChange={setTerm} inputRef={inputRef} />
-      <CategoryFilter value={category} onChange={setCategory} />
+      <CatalogHero />
+      <Card>
+        <CardContent className="gap-5 pt-6">
+          <CatalogSearchBox value={term} onChange={setTerm} inputRef={inputRef} />
+          <CategoryFilter value={category} onChange={setCategory} />
+        </CardContent>
+      </Card>
       <CatalogResults q={debouncedTerm} category={category} onClearSearch={clearSearch} />
     </AppScreen>
   );
