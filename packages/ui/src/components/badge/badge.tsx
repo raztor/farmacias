@@ -25,7 +25,7 @@ export function Badge({ tone = "neutral", children, className, ...props }: Badge
       accessibilityLabel={children}
       {...props}
       className={cn(
-        "flex-row items-center gap-1.5 self-start rounded-full border bg-background px-2.5 py-1 dark:bg-background-dark",
+        "flex-row items-center gap-1.5 self-start rounded-full border bg-card px-2.5 py-1 dark:bg-card-dark",
         classes.border,
         className,
       )}

@@ -1,10 +1,12 @@
 import type { ProductSummary } from "@repo/api";
+import { PRODUCT_CATEGORY_LABELS } from "@repo/shared";
 import { FOCUS_RING_CLASSES, Text, cn } from "@repo/ui";
 import { Link } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { formatClp } from "../../lib/format";
 import { AvailabilityBadge } from "./availability-badge";
+import { ProductThumb } from "./product-thumb";
 
 type ProductCardProps = Readonly<{ product: ProductSummary }>;
 
@@ -22,20 +24,29 @@ export function ProductCard({ product }: ProductCardProps) {
           role="link"
           testID={`product-card-${product.id}`}
           className={cn(
-            "gap-2 rounded-lg border border-border bg-card p-4 active:opacity-80 dark:border-border-dark dark:bg-card-dark",
+            "flex-row gap-4 rounded-xl border border-border bg-card p-4 shadow-sm active:opacity-80 dark:border-border-dark dark:bg-card-dark web:hover:border-primary dark:web:hover:border-primary-dark",
             FOCUS_RING_CLASSES,
           )}
         >
-          <Text className="text-lg font-semibold">{product.commercialName}</Text>
-          <Text variant="muted">{`${product.activeIngredient} · ${product.presentation}`}</Text>
-          <View className="flex-row flex-wrap items-center justify-between gap-2">
-            <Text className="text-lg font-bold" testID="product-card-price">
-              {price}
+          <ProductThumb category={product.category} />
+          <View className="flex-1 gap-1">
+            <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground dark:text-muted-foreground-dark">
+              {PRODUCT_CATEGORY_LABELS[product.category]}
             </Text>
-            <AvailabilityBadge
-              availability={product.availability}
-              availableQty={product.availableQty}
-            />
+            <Text className="text-lg font-semibold">{product.commercialName}</Text>
+            <Text variant="muted">{`${product.activeIngredient} · ${product.presentation}`}</Text>
+            <View className="mt-2 flex-row flex-wrap items-center justify-between gap-2">
+              <Text
+                className="text-xl font-bold text-primary dark:text-primary-dark"
+                testID="product-card-price"
+              >
+                {price}
+              </Text>
+              <AvailabilityBadge
+                availability={product.availability}
+                availableQty={product.availableQty}
+              />
+            </View>
           </View>
         </Pressable>
       </Link>

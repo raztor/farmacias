@@ -17,38 +17,39 @@
 /** @import { ColorTokens, FontSizeTokens, RadiusTokens } from "./tokens.types" */
 
 export const colors = /** @satisfies {ColorTokens} */ ({
-  background: { DEFAULT: "#ffffff", dark: "#09090b" },
-  foreground: { DEFAULT: "#09090b", dark: "#fafafa" },
-  card: { DEFAULT: "#ffffff", dark: "#18181b" },
-  "card-foreground": { DEFAULT: "#09090b", dark: "#fafafa" },
-  muted: { DEFAULT: "#f4f4f5", dark: "#27272a" },
-  // Light value darkened (T-09): #71717a reached only 4.4:1 on `muted` (WCAG 1.4.3 needs 4.5:1).
-  "muted-foreground": { DEFAULT: "#67676f", dark: "#a1a1aa" },
-  primary: { DEFAULT: "#2563eb", dark: "#60a5fa" },
-  "primary-foreground": { DEFAULT: "#ffffff", dark: "#172554" },
-  secondary: { DEFAULT: "#f4f4f5", dark: "#27272a" },
-  "secondary-foreground": { DEFAULT: "#18181b", dark: "#fafafa" },
-  accent: { DEFAULT: "#eff6ff", dark: "#1e293b" },
-  "accent-foreground": { DEFAULT: "#1e3a8a", dark: "#dbeafe" },
-  destructive: { DEFAULT: "#dc2626", dark: "#f87171" },
+  // Community-pharmacy palette (pharmacy green/teal on a soft mint surface). Every pair the apps
+  // draw is checked in `packages/ui/src/lib/contrast.test.ts` (WCAG 1.4.3 / 1.4.11).
+  background: { DEFAULT: "#f4f8f6", dark: "#07130f" },
+  foreground: { DEFAULT: "#0e1f1a", dark: "#e9f3ef" },
+  card: { DEFAULT: "#ffffff", dark: "#0e1d19" },
+  "card-foreground": { DEFAULT: "#0e1f1a", dark: "#e9f3ef" },
+  muted: { DEFAULT: "#e7f0ec", dark: "#16291f" },
+  "muted-foreground": { DEFAULT: "#4a5e57", dark: "#9db5ad" },
+  primary: { DEFAULT: "#0b7065", dark: "#4fd1b5" },
+  "primary-foreground": { DEFAULT: "#ffffff", dark: "#03231e" },
+  secondary: { DEFAULT: "#e3eeea", dark: "#16291f" },
+  "secondary-foreground": { DEFAULT: "#123029", dark: "#e9f3ef" },
+  accent: { DEFAULT: "#ddf1ea", dark: "#123027" },
+  "accent-foreground": { DEFAULT: "#0a4a41", dark: "#c4efe2" },
+  destructive: { DEFAULT: "#c62828", dark: "#f87171" },
   "destructive-foreground": { DEFAULT: "#ffffff", dark: "#450a0a" },
-  success: { DEFAULT: "#15803d", dark: "#4ade80" },
+  success: { DEFAULT: "#167a3a", dark: "#4ade80" },
   "success-foreground": { DEFAULT: "#ffffff", dark: "#052e16" },
-  warning: { DEFAULT: "#b45309", dark: "#fbbf24" },
+  warning: { DEFAULT: "#a84d06", dark: "#fbbf24" },
   "warning-foreground": { DEFAULT: "#ffffff", dark: "#451a03" },
-  border: { DEFAULT: "#e4e4e7", dark: "#27272a" },
-  // Form field borders need 3:1 against the surface (T-09, WCAG 1.4.11); zinc-300/700 had 1.5:1.
-  input: { DEFAULT: "#8a8a93", dark: "#71717a" },
-  ring: { DEFAULT: "#2563eb", dark: "#60a5fa" },
+  border: { DEFAULT: "#d3e2dc", dark: "#1f3a32" },
+  // Form field borders need 3:1 against the surface (T-09, WCAG 1.4.11).
+  input: { DEFAULT: "#768c85", dark: "#6c8c83" },
+  ring: { DEFAULT: "#0b7065", dark: "#4fd1b5" },
 });
 
 export const radius = /** @satisfies {RadiusTokens} */ ({
   none: "0px",
-  sm: "4px",
-  DEFAULT: "6px",
-  md: "8px",
-  lg: "12px",
-  xl: "16px",
+  sm: "6px",
+  DEFAULT: "8px",
+  md: "10px",
+  lg: "14px",
+  xl: "18px",
   "2xl": "24px",
   full: "9999px",
 });
