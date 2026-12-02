@@ -2,6 +2,8 @@
 
 Guía para construir y operar las imágenes Docker de producción (server, worker, admin, mobile-web y el job de migraciones) y para publicar la app en iOS/Android con EAS. La arquitectura general está en [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
+El ambiente de pre-producción en Azure (rama `QA`) está descrito en [`azure/README.md`](./azure/README.md). `main` queda reservada para producción.
+
 ## Imágenes
 
 Todas se construyen **desde la raíz del repo** (el contexto debe contener el monorepo completo; [`.dockerignore`](../.dockerignore) excluye `node_modules`, builds, `.env`, `apps/storybook`, `apps/e2e` y los proyectos nativos de `apps/mobile`).
@@ -54,6 +56,7 @@ La versión web de la app para vecinos ([ADR 0002](./adr/0002-clientes-expo-univ
 - Fallback SPA a `/index.html` (Expo Router resuelve la ruta en el navegador), `Cache-Control: public, max-age=31536000, immutable` para `/_expo/static/*` y `/assets/*` (nombres con hash) y `no-cache` para el HTML. Un asset con hash inexistente responde 404 (no `index.html`).
 - Headers de seguridad: CSP (`script-src 'self'`; `style-src` admite `'unsafe-inline'` porque react-native-web inyecta estilos en runtime; `connect-src 'self' https:` para Sentry), HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y `Cross-Origin-Opener-Policy`.
 - `EXPO_PUBLIC_SENTRY_DSN` se incrusta en el bundle (build arg).
+- En el proxy hacia la API, Caddy reemplaza el `Host` por el nombre del upstream (`server`, `ca-farm-server`) y conserva el original en `X-Forwarded-Host`. El ingress de Azure Container Apps enruta por `Host`, y con el `Host` público la petición volvería a mobile-web.
 - Caddy escucha en `PORT` (8080) sin TLS (`auto_https off`): el TLS lo termina el proxy inverso de delante. Su estado va a `/tmp` (`XDG_*`), por lo que el contenedor funciona con sistema de archivos de solo lectura.
 - La URL pública de esta web debe estar en `TRUSTED_ORIGINS` del server (Better Auth valida el `Origin` de los POST de autenticación).
 
@@ -142,7 +145,7 @@ docker-compose --env-file docker/.env -f docker-compose.prod.yml --profile demo 
 ```
 
 - **Archivo de variables:** `docker/.env` (ignorado por git y por `.dockerignore`) se usa con `--env-file` para _interpolar_ el compose. Cada servicio recibe solo sus variables en `environment:`; no se usa un `env_file` compartido para que, por ejemplo, admin nunca vea `BETTER_AUTH_SECRET` ni la contraseña de Postgres. Las variables obligatorias usan `${VAR:?mensaje}`: compose falla antes de crear contenedores si faltan. Si prefieres archivos por servicio (p. ej. secretos montados por tu plataforma), agrega `env_file:` solo en el servicio que los necesita.
-- Postgres y Redis no publican puertos. Server (4000), admin (3001) y mobile-web (8080) se publican solo en `127.0.0.1`, igual que el `/health` del worker (4100, `WORKER_PORT`) y la bandeja de Mailpit (8025): el proxy inverso con TLS (Caddy, Traefik, Nginx) corre en el mismo host y es la única entrada. mobile-web no puede publicarse en todas las interfaces: su Caddy confía en el `X-Forwarded-For` de pares con IP privada (`trusted_proxies private_ranges`) y el reenvío de puertos de un runtime sin root puede presentar a un cliente externo con una IP privada, lo que permitiría falsificar la IP que usa el _rate limiting_ (R-ACC-09). Además las cookies de sesión son `Secure`, así que igual debe ir detrás del proxy TLS.
+- Postgres y Redis no publican puertos. Server (4000), admin (3001) y mobile-web (8080) se publican solo en `127.0.0.1`, igual que el `/health` del worker (4100, `WORKER_PORT`) y la bandeja de Mailpit (8025): el proxy inverso con TLS (Caddy, Traefik, Nginx) corre en el mismo host y es la única entrada. mobile-web no puede publicarse en todas las interfaces: su Caddy confía en el `X-Forwarded-For` de pares con IP privada o del rango `100.64.0.0/10` del ingress de Azure Container Apps (`trusted_proxies private_ranges 100.64.0.0/10`) y el reenvío de puertos de un runtime sin root puede presentar a un cliente externo con una IP privada, lo que permitiría falsificar la IP que usa el _rate limiting_ (R-ACC-09). Además las cookies de sesión son `Secure`, así que igual debe ir detrás del proxy TLS.
 - Redis corre con AOF (`--appendonly yes`) y `--maxmemory-policy noeviction`, obligatorio para BullMQ.
 - Defaults moderados: límites de memoria por servicio, logs `json-file` rotados (10 MB × 3), `restart: unless-stopped`, `init: true`, `no-new-privileges`, `cap_drop: ALL` y sistema de archivos de solo lectura en server, worker y mobile-web (`/tmp` en tmpfs).
 - Cargar los datos sintéticos de demo (cuentas preinscritas, catálogo y pedidos; idempotente):
@@ -153,7 +156,7 @@ docker-compose --env-file docker/.env -f docker-compose.prod.yml --profile demo 
     -e SEED_ADMIN_PASSWORD='otra-clave-larga-3' server node dist/scripts/seed.js
   ```
 
-  Los pedidos de demostración (8 escenarios) se crean una sola vez. Si una ejecución anterior falló a medias (quedan menos pedidos que escenarios, o líneas en el carrito de una cuenta de demo), el seed **termina con error** (`DemoOrdersIncompleteError`) en vez de omitirlos en silencio: reinicia la base de desarrollo (`pnpm db:reset`) y vuelve a ejecutarlo.
+  Los pedidos de demostración (8 escenarios) se crean una sola vez. Si una ejecución anterior falló a medias (quedan menos pedidos que escenarios, o líneas en el carrito de una cuenta de demo), el seed **termina con error** (`DemoOrdersIncompleteError`) en vez de omitirlos en silencio: reinicia la base de desarrollo (`pnpm --filter @repo/db db:reset`) y vuelve a ejecutarlo.
 
 - **Zona horaria de PostgreSQL:** las sesiones de Prisma fuerzan `timezone=UTC` (`createPrismaClient` en `@repo/db`), porque el adapter `pg` de Prisma escribe y lee `timestamptz` asumiendo UTC. No hace falta configurar la base, pero cualquier cliente SQL propio debe usar UTC para comparar con `now()`.
 

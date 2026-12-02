@@ -41,6 +41,7 @@ Detalle de paquetes, puertos, variables de entorno y flujos en [docs/ARCHITECTUR
 pnpm install          # instala dependencias y activa los hooks de git (husky)
 pnpm run setup        # crea los .env desde los .env.example y genera secretos
 pnpm dev:services     # levanta PostgreSQL, Redis y Mailpit con Docker
+pnpm db:generate      # genera el cliente de Prisma (carpeta ignorada por Git)
 pnpm db:migrate       # aplica las migraciones de Prisma
 pnpm db:seed          # cuentas preinscritas, catálogo (200 productos) y pedidos de demo (SEED_*_PASSWORD)
 pnpm dev              # inicia todas las apps en modo desarrollo
@@ -95,7 +96,7 @@ Para trabajar en una sola app: `pnpm --filter @repo/admin dev` (o `@repo/mobile`
 ├── apps/
 │   ├── server/            # API HTTP: Fastify + tRPC + Better Auth (:4000)
 │   ├── worker/            # Procesa colas BullMQ (emails) (:4100)
-│   ├── admin/             # Next.js: backoffice para rol admin (:3001)
+│   ├── admin/             # Next.js: backoffice para operación y administración (:3001)
 │   ├── mobile/            # Expo + Expo Router: app para vecinos (iOS/Android/web, :8081)
 │   ├── e2e/               # Playwright: E2E de admin y de la web de la app
 │   └── storybook/         # Catálogo de componentes de @repo/ui (:6006)
@@ -117,7 +118,12 @@ Para trabajar en una sola app: `pnpm --filter @repo/admin dev` (o `@repo/mobile`
 │   ├── ARCHITECTURE.md    # Arquitectura, paquetes, variables de entorno
 │   ├── REPO_RULES.md      # Reglas del repositorio
 │   ├── DEPLOYMENT.md      # Imágenes Docker, stack de producción y EAS
-│   └── adr/               # Decisiones de arquitectura (ADR)
+│   ├── adr/               # Decisiones de arquitectura (ADR)
+│   ├── specs/             # Especificaciones funcionales por módulo (contrato del MVP)
+│   ├── sprints/           # Informes, guiones de video y evidencia de sprint
+│   ├── uml/               # Diagramas PlantUML (ER, estados, secuencia, componentes, despliegue)
+│   ├── validation/        # Reportes de E2E, accesibilidad, navegadores, rendimiento y usabilidad
+│   └── traceability.md    # Matriz problema → objetivo → requisito → historia → prueba → evidencia
 ├── .github/               # CI, plantillas de PR e issues, CODEOWNERS
 ├── docker/                # Imagen de migraciones y .env.example del stack de producción
 ├── docker-compose.yml     # Servicios de desarrollo
@@ -128,6 +134,7 @@ Para trabajar en una sola app: `pnpm --filter @repo/admin dev` (o `@repo/mobile`
 
 ## Documentación
 
+- [Inicio local](docs/LOCAL_SETUP.md) — puesta en marcha paso a paso, servicios, cuentas de prueba y diagnóstico.
 - [Arquitectura](docs/ARCHITECTURE.md) — paquetes, API pública, puertos, variables de entorno y flujos.
 - [Reglas del repositorio](docs/REPO_RULES.md) — límites, arquitectura, dependencias, nombres y Git.
 - [Despliegue](docs/DEPLOYMENT.md) — imágenes Docker, migraciones, stack de producción y EAS.

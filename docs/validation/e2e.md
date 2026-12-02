@@ -6,7 +6,7 @@
 
 **La suite pasa completa contra el stack real** (API, worker, admin, web de la app Expo, PostgreSQL y Redis): **52 de 52 ejecuciones en verde** (10 pruebas de la app del residente × 4 navegadores/dispositivos y 6 del admin × 2 motores) en 29 s con 6 workers, levantando todo con un solo comando. Con `--repeat-each=2` (dos copias de cada prueba en paralelo) pasaron 88 de 88: los tests no dependen entre sí ni del orden.
 
-Fecha: 2026-11-03. Rama `feat/sprint-1-mvp` (PR [#37](https://github.com/raztor/farmacias/pull/37)). Firefox no se pudo ejecutar en local (ver [Limitaciones](#limitaciones)); lo cubre el job `e2e` de CI.
+Fecha de ejecución registrada: 2026-11-03, rama `feat/sprint-1-mvp` (PR [#37](https://github.com/raztor/farmacias/pull/37), mergeado a `main` en `2f61d60`). Firefox no se pudo ejecutar en local (ver [Limitaciones](#limitaciones)); lo cubre el job `e2e` de CI.
 
 ## Cómo ejecutarlo
 

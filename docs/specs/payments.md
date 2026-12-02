@@ -95,6 +95,7 @@ type PaymentResult = {
   outcome: "approved" | "rejected";
   reference: string;
   replayed: boolean; // true si se devolvió un resultado guardado (R-PAY-04/05)
+  message: string; // qué ocurrió y cómo continuar, en español (RNF-09)
   order: { id: string; code: string; status: OrderStatus; statusLabel: string; version: number };
 };
 // CONFLICT STOCK_CONFLICT → details: { reason: "STOCK_CONFLICT", products: { productId, commercialName, requested, available }[] }

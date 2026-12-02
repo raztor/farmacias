@@ -12,7 +12,7 @@
 | 10.000 (× 50)          |               630 |     3,53 |    22,49 |    27,91 |     34,54 | ✅ < 2 s |
 | 20.000 (× 100)         |               630 |     6,43 |    46,17 |    59,91 |    122,36 | ✅ < 2 s |
 
-Fecha: 2026-11-03. Rama `feat/sprint-1-mvp` (PR [#37](https://github.com/raztor/farmacias/pull/37)).
+Fecha de medición registrada: 2026-11-03, rama `feat/sprint-1-mvp` (PR [#37](https://github.com/raztor/farmacias/pull/37), mergeado a `main` en `2f61d60`).
 
 ## Volumen de datos (acordado)
 

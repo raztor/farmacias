@@ -10,6 +10,7 @@ import { formatClp } from "../../lib/format";
 import { AddToOrderPanel } from "../cart";
 import { availabilityView } from "./availability";
 import { AvailabilityBadge } from "./availability-badge";
+import { ProductThumb } from "./product-thumb";
 import { useProduct } from "./use-catalog";
 
 function DetailRow({ label, value }: Readonly<{ label: string; value: string }>) {
@@ -24,13 +25,19 @@ function DetailRow({ label, value }: Readonly<{ label: string; value: string }>)
 function ProductDetail({ product }: Readonly<{ product: ProductSummary }>) {
   return (
     <View className="gap-6">
-      <View className="gap-2">
-        <Heading testID="product-name">{product.commercialName}</Heading>
-        <Text variant="muted">{product.presentation}</Text>
+      <View className="flex-row items-center gap-4">
+        <ProductThumb category={product.category} size="lg" />
+        <View className="flex-1 gap-1">
+          <Heading testID="product-name">{product.commercialName}</Heading>
+          <Text variant="muted">{product.presentation}</Text>
+        </View>
       </View>
       <Card>
         <CardContent className="gap-3 pt-6">
-          <Text className="text-2xl font-bold" testID="product-price">
+          <Text
+            className="text-3xl font-bold text-primary dark:text-primary-dark"
+            testID="product-price"
+          >
             {formatClp(product.priceClp)}
           </Text>
           <AvailabilityBadge

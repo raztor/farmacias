@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import {
   AdminNav,
+  BrandMark,
   ForbiddenScreen,
   SignOutButton,
   getAdminAccess,
@@ -40,11 +41,17 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
       >
         Saltar al contenido
       </a>
-      <header className="border-b border-border">
+      <header className="border-b border-border bg-card shadow-sm">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex flex-row items-center gap-6">
-            <Link href="/" className="text-lg font-semibold text-primary">
-              {APP_NAME} · Admin
+          <div className="flex flex-row flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              href="/"
+              className="flex flex-row items-center gap-3 rounded-lg text-lg font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <BrandMark />
+              <span>
+                {APP_NAME} <span className="font-medium text-primary">· Admin</span>
+              </span>
             </Link>
             <AdminNav role={access.role} />
           </div>

@@ -60,14 +60,14 @@ Cómo llega cada cliente a la API:
 
 ### Apps
 
-| Workspace        | Paquete           | Puerto | Responsabilidad                                      |
-| ---------------- | ----------------- | -----: | ---------------------------------------------------- |
-| `apps/server`    | `@repo/server`    |   4000 | Host HTTP: Fastify, Better Auth, tRPC, health checks |
-| `apps/worker`    | `@repo/worker`    |   4100 | Procesa colas BullMQ (emails). `/health` en 4100     |
-| `apps/admin`     | `@repo/admin`     |   3001 | Backoffice solo para rol `admin`                     |
-| `apps/mobile`    | `@repo/mobile`    |   8081 | App para vecinos: iOS, Android y web (Expo)          |
-| `apps/storybook` | `@repo/storybook` |   6006 | Catálogo de `@repo/ui`                               |
-| `apps/e2e`       | `@repo/e2e`       |      — | Playwright: E2E de admin y de la web de la app       |
+| Workspace        | Paquete           | Puerto | Responsabilidad                                                                                  |
+| ---------------- | ----------------- | -----: | ------------------------------------------------------------------------------------------------ |
+| `apps/server`    | `@repo/server`    |   4000 | Host HTTP: Fastify, Better Auth, tRPC, health checks                                             |
+| `apps/worker`    | `@repo/worker`    |   4100 | Procesa colas BullMQ (emails). `/health` en 4100                                                 |
+| `apps/admin`     | `@repo/admin`     |   3001 | Backoffice de operación y administración (`operator` y `admin`; Usuarios/Auditoría solo `admin`) |
+| `apps/mobile`    | `@repo/mobile`    |   8081 | App para vecinos: iOS, Android y web (Expo)                                                      |
+| `apps/storybook` | `@repo/storybook` |   6006 | Catálogo de `@repo/ui`                                                                           |
+| `apps/e2e`       | `@repo/e2e`       |      — | Playwright: E2E de admin y de la web de la app                                                   |
 
 ### Packages (API pública = `package.json#exports`)
 
@@ -92,7 +92,7 @@ Los paquetes internos se consumen **como código fuente TypeScript** (no se comp
 - Exporta: `createPrismaClient({ databaseUrl, log?, logger? })` (con `logger`, los logs de Prisma y los errores del pool de `pg` van al logger estructurado), `type PrismaClient`, `Prisma`, los tipos de modelos y `assertPostgresUrl` / `InvalidDatabaseUrlError`.
 - Solo para Node (server/worker): el cliente generado define `globalThis.__dirname` al importarse. admin y mobile solo usan sus **tipos** (a través de `@repo/api`).
 - Modelo del dominio ([spec de datos](./specs/data-model.md)): `Product`, `InventoryItem`, `StockMovement`, `Order`, `OrderLine`, `OrderStatusEvent`, `Payment`, `AuditLog`. Valores cerrados como texto con `CHECK` (sin enums), `pg_trgm` + índice GIN sobre `products.search_text`, únicos parciales (un borrador por persona, un pago aprobado por pedido) y código `P-000001` desde la secuencia `order_code_seq`.
-- Seed del catálogo: `seedCatalog(db, { products? })` (idempotente, upsert por `sku`, nunca reinicia stock; `search_text` con `buildProductSearchText` de `@repo/shared`) y `buildCatalogProducts()` (200 productos sintéticos con las categorías de `PRODUCT_CATEGORIES`). Pruebas con Vitest: `test` (unitarias, sin base) y `test:integration` (`*.int.test.ts`, requieren `TEST_DATABASE_URL`).
+- Seed del catálogo: `seedCatalog(db, { products? })` (idempotente: inserta por `sku` solo los productos que faltan y nunca modifica uno existente, ni sus datos editados por el admin en HU-11 ni su stock; `search_text` con `buildProductSearchText` de `@repo/shared`) y `buildCatalogProducts()` (200 productos sintéticos con las categorías de `PRODUCT_CATEGORIES`). Pruebas con Vitest: `test` (unitarias, sin base) y `test:integration` (`*.int.test.ts`, requieren `TEST_DATABASE_URL`).
 
 #### `@repo/auth` — Better Auth (servidor)
 
@@ -113,15 +113,14 @@ Los paquetes internos se consumen **como código fuente TypeScript** (no se comp
 - `QUEUE_NAMES` (`{ email: "email" }`), schemas zod de cada job (`emailJobSchema`: unión discriminada por `type`, p. ej. `"welcome"`).
 - `createQueueClient({ redisUrl, logger?, timeoutMs?, prefix? })` → `{ enqueue(queue, payload, opts?), ping(), close() }`. `enqueue` valida el payload con zod, aplica reintentos con backoff exponencial por defecto, devuelve `{ id, queue, name }` y envuelve los errores en `AppError("INTERNAL")`. `ping()` devuelve `Promise<boolean>` y nunca rechaza (sirve directo para `/ready`). Para evitar duplicados al reintentar, pasar un `jobId` determinista (p. ej. `welcome:<userId>`).
 - `createWorker({ queue, redisUrl, concurrency?, logger?, prefix?, process })` → `Worker` de BullMQ que valida el payload antes de llamar a `process(payload, { job, logger, signal })`.
-- Re-exporta `UnrecoverableError` de BullMQ para que las apps no importen `bullmq` directamente.
-- ⚠️ **Pendiente:** BullMQ 6 declara `ioredis` como _peer_ opcional y todavía no está en el catálogo. Hasta agregarlo (catálogo + `dependencies` de `@repo/queue`), toda conexión a Redis falla: `/ready` del server responde 503, los emails de bienvenida no se encolan y el worker se detiene en su chequeo inicial con un log `fatal`.
+- Re-exporta `UnrecoverableError` de BullMQ para que las apps no importen `bullmq` directamente. Usa `ioredis` (declarado en el catálogo y como dependencia de `@repo/queue`) como driver de Redis.
 
 #### `@repo/api` — tRPC (lógica de negocio)
 
 - `appRouter`, `type AppRouter`, `type RouterInputs`, `type RouterOutputs`, `createCaller`.
 - `createTRPCContext({ deps, headers, requestId })` donde `deps: ApiDependencies = { db, auth, queue, logger }`. `auth` es estructural (`SessionResolver`: `{ api: { getSession({ headers }) } }`); la instancia de `createAuth` lo satisface y los tests usan un falso mínimo. Los errores de validación llegan al cliente en `data.zodError`.
-- Procedimientos: `publicProcedure`, `protectedProcedure` (requiere sesión), `adminProcedure` (rol `admin`). Un middleware traduce `AppError` → `TRPCError`.
-- Módulos: `health` (`health.ping` → `{ status: "ok", time }`, `time` en ISO 8601), `user` (`user.me`, `user.updateProfile`), `admin` (`admin.stats`, `admin.listUsers`, `admin.setRole`).
+- Procedimientos: `publicProcedure`, `protectedProcedure` (requiere sesión), `residentProcedure` (rol `resident`), `operatorProcedure` (rol `operator` o `admin`) y `adminProcedure` (rol `admin`). Un middleware traduce `AppError` → `TRPCError`.
+- Módulos base: `health` (`health.ping` → `{ status: "ok", time }`, `time` en ISO 8601), `user` (`user.me`, `user.updateProfile`), `admin` (`admin.stats`, `admin.listUsers`, `admin.setRole`), más los módulos del dominio detallados en [§ Dominio](#dominio) (`catalog`, `orders`, `payments`, `operations`, `tracking`, `audit`).
 - Los clientes (admin y mobile) solo importan **tipos** de `@repo/api` (`type AppRouter`, `type RouterOutputs`…), nunca valores.
 
 #### `@repo/tailwind-config` y `@repo/ui`
@@ -181,10 +180,11 @@ El contrato funcional del MVP (Inception v2.0: RF-01..RF-12, RNF-01..RNF-11, HU-
 | `orders`                              | Borrador único por persona, líneas, modalidad retiro/despacho simulado, confirmar, cancelar | [orders](./specs/orders.md)                 |
 | `order-status`                        | Máquina de estados pura: transiciones válidas por actor, etiquetas en español               | [order-status](./specs/order-status.md)     |
 | `payments`                            | Pago simulado idempotente detrás del puerto `PaymentGateway`                                | [payments](./specs/payments.md)             |
-| `inventory`                           | Descuento atómico al aprobarse el pago, restauración por cancelación, movimientos de stock  | [inventory](./specs/inventory.md)           |
+| `inventory`                           | Descuento por pago, restauración, recepciones y ajustes, alertas de stock bajo (backoffice) | [inventory](./specs/inventory.md)           |
 | `operations`                          | Bandeja operativa (filtros, FIFO) y transiciones físicas con concurrencia optimista         | [operations](./specs/operations.md)         |
 | `tracking`                            | “Mis pedidos” y línea de tiempo del pedido propio                                           | [tracking](./specs/tracking.md)             |
 | `audit`                               | Registro de cambios críticos en la misma transacción; consulta solo `admin`                 | [audit](./specs/audit.md)                   |
+| `reports`                             | Reportes agregados solo `admin`: unidades dispensadas, pedidos por estado, stock bajo       | [reports](./specs/reports.md)               |
 
 **Pago simulado (flujo crítico):** app → `payments.pay({ orderId, idempotencyKey, scenario })` → una transacción: registra el intento (clave única) → `PaymentGateway.charge` → si aprueba, descuento condicional por línea (`on_hand >= q`, en orden de `productId`) → _compare-and-set_ del pedido a `payment_validated` → evento de estado + movimientos + auditoría. Ver la [secuencia completa](./specs/payments.md#4-estados-y-transiciones).
 

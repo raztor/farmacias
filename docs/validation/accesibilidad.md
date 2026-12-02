@@ -8,7 +8,7 @@
 
 La auditoría encontró **4 defectos** (3 serios para axe y 1 de contraste de componentes), todos corregidos en este mismo cambio (ver [Defectos encontrados y corregidos](#defectos-encontrados-y-corregidos)).
 
-Fecha: 2026-11-03. Rama `feat/sprint-1-mvp` (PR [#37](https://github.com/raztor/farmacias/pull/37)). Chromium de escritorio contra el stack E2E completo (build de producción del admin y export web de Expo).
+Fecha de auditoría registrada: 2026-11-03, rama `feat/sprint-1-mvp` (PR [#37](https://github.com/raztor/farmacias/pull/37), mergeado a `main` en `2f61d60`). Chromium de escritorio contra el stack E2E completo (build de producción del admin y export web de Expo).
 
 | Verificación                                      | Resultado                                                    |
 | ------------------------------------------------- | ------------------------------------------------------------ |

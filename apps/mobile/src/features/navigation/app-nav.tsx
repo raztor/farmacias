@@ -18,21 +18,27 @@ function NavLink({ item, label, active }: NavLinkProps) {
         {...webAria({ "aria-current": active ? "page" : false })}
         testID={item.testID}
         className={cn(
-          "min-h-12 grow basis-1/4 items-center justify-center border-t-4 px-2 py-2",
-          active ? "border-primary dark:border-primary-dark" : "border-transparent",
+          "min-h-14 grow basis-1/4 items-center justify-center px-1 py-2",
           FOCUS_RING_CLASSES,
         )}
       >
-        <Text
+        <View
           className={cn(
-            "text-center text-sm",
-            active
-              ? "font-bold text-primary underline dark:text-primary-dark"
-              : "font-medium text-foreground dark:text-foreground-dark",
+            "min-h-10 items-center justify-center rounded-full px-4 py-2",
+            active && "bg-accent dark:bg-accent-dark",
           )}
         >
-          {label}
-        </Text>
+          <Text
+            className={cn(
+              "text-center text-sm",
+              active
+                ? "font-bold text-accent-foreground underline dark:text-accent-foreground-dark"
+                : "font-medium text-muted-foreground dark:text-muted-foreground-dark",
+            )}
+          >
+            {label}
+          </Text>
+        </View>
       </Pressable>
     </Link>
   );
@@ -49,7 +55,7 @@ export function AppNav() {
     <View
       role="navigation"
       aria-label="Navegación principal"
-      className="flex-row flex-wrap border-t border-border bg-background pb-safe px-safe dark:border-border-dark dark:bg-background-dark"
+      className="flex-row flex-wrap border-t border-border bg-card pb-safe px-safe shadow-sm dark:border-border-dark dark:bg-card-dark"
     >
       {NAV_ITEMS.map((item) => (
         <NavLink
