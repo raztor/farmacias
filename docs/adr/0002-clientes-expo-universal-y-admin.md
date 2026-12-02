@@ -27,7 +27,7 @@ Expo SDK 58 + Expo Router genera, desde el mismo código, los binarios nativos y
 Se adopta la **opción 3**:
 
 - **`apps/mobile`** (Expo universal) es el cliente de los vecinos en iOS, Android y web. Su exportación web estática (`expo export --platform web`, `web.output: "single"`) **cumple el “MVP web responsive” de la Inception**.
-- **`apps/admin`** (Next.js) es el backoffice de operación y administración, solo para el rol `admin`.
+- **`apps/admin`** (Next.js) es el backoffice de operación y administración (roles `operator` y `admin`; Usuarios y Auditoría solo `admin`).
 - **`apps/web` se elimina** para no mantener dos interfaces para el mismo público.
 
 ## Consecuencias

@@ -156,7 +156,7 @@ docker-compose --env-file docker/.env -f docker-compose.prod.yml --profile demo 
     -e SEED_ADMIN_PASSWORD='otra-clave-larga-3' server node dist/scripts/seed.js
   ```
 
-  Los pedidos de demostración (8 escenarios) se crean una sola vez. Si una ejecución anterior falló a medias (quedan menos pedidos que escenarios, o líneas en el carrito de una cuenta de demo), el seed **termina con error** (`DemoOrdersIncompleteError`) en vez de omitirlos en silencio: reinicia la base de desarrollo (`pnpm db:reset`) y vuelve a ejecutarlo.
+  Los pedidos de demostración (8 escenarios) se crean una sola vez. Si una ejecución anterior falló a medias (quedan menos pedidos que escenarios, o líneas en el carrito de una cuenta de demo), el seed **termina con error** (`DemoOrdersIncompleteError`) en vez de omitirlos en silencio: reinicia la base de desarrollo (`pnpm --filter @repo/db db:reset`) y vuelve a ejecutarlo.
 
 - **Zona horaria de PostgreSQL:** las sesiones de Prisma fuerzan `timezone=UTC` (`createPrismaClient` en `@repo/db`), porque el adapter `pg` de Prisma escribe y lee `timestamptz` asumiendo UTC. No hace falta configurar la base, pero cualquier cliente SQL propio debe usar UTC para comparar con `now()`.
 

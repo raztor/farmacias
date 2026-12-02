@@ -52,7 +52,7 @@ No aplica (registros inmutables).
 type AuditEntry = {
   id: string;
   action: AuditAction;
-  entityType: "order" | "product" | "user";
+  entityType: string;
   entityId: string;
   actorRole: ActorRole;
   actorName: string | null; // visible solo para admin

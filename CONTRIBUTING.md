@@ -85,7 +85,7 @@ Pasos:
 
 1. Define los schemas zod en `invoice.schema.ts` (reutiliza los de `@repo/shared` cuando existan).
 2. Escribe el repositorio (Prisma) y el servicio. Los errores de dominio se lanzan como `AppError` de `@repo/shared`.
-3. Expón los procedimientos en `invoice.router.ts` usando `publicProcedure`, `protectedProcedure` o `adminProcedure`.
+3. Expón los procedimientos en `invoice.router.ts` usando `publicProcedure`, `protectedProcedure`, `residentProcedure`, `operatorProcedure` o `adminProcedure`.
 4. Exporta el router desde `index.ts` y regístralo en `appRouter`.
 5. Agrega tests del servicio (`invoice.service.test.ts`) y, si aplica, tests con `createCaller`.
 
