@@ -60,14 +60,14 @@ Cómo llega cada cliente a la API:
 
 ### Apps
 
-| Workspace        | Paquete           | Puerto | Responsabilidad                                      |
-| ---------------- | ----------------- | -----: | ---------------------------------------------------- |
-| `apps/server`    | `@repo/server`    |   4000 | Host HTTP: Fastify, Better Auth, tRPC, health checks |
-| `apps/worker`    | `@repo/worker`    |   4100 | Procesa colas BullMQ (emails). `/health` en 4100     |
+| Workspace        | Paquete           | Puerto | Responsabilidad                                                                                  |
+| ---------------- | ----------------- | -----: | ------------------------------------------------------------------------------------------------ |
+| `apps/server`    | `@repo/server`    |   4000 | Host HTTP: Fastify, Better Auth, tRPC, health checks                                             |
+| `apps/worker`    | `@repo/worker`    |   4100 | Procesa colas BullMQ (emails). `/health` en 4100                                                 |
 | `apps/admin`     | `@repo/admin`     |   3001 | Backoffice de operación y administración (`operator` y `admin`; Usuarios/Auditoría solo `admin`) |
-| `apps/mobile`    | `@repo/mobile`    |   8081 | App para vecinos: iOS, Android y web (Expo)          |
-| `apps/storybook` | `@repo/storybook` |   6006 | Catálogo de `@repo/ui`                               |
-| `apps/e2e`       | `@repo/e2e`       |      — | Playwright: E2E de admin y de la web de la app       |
+| `apps/mobile`    | `@repo/mobile`    |   8081 | App para vecinos: iOS, Android y web (Expo)                                                      |
+| `apps/storybook` | `@repo/storybook` |   6006 | Catálogo de `@repo/ui`                                                                           |
+| `apps/e2e`       | `@repo/e2e`       |      — | Playwright: E2E de admin y de la web de la app                                                   |
 
 ### Packages (API pública = `package.json#exports`)
 

@@ -61,13 +61,13 @@ Errores: `BAD_REQUEST` (validación del input o `NEGATIVE_STOCK`), `NOT_FOUND` (
 
 API interna (vía `index.ts`), siempre dentro de la transacción del llamador (`tx`):
 
-| Función                                                        | Devuelve                                                                                       | Usada por                |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ |
-| `discountForOrder(deps, { orderId, paymentId, lines, actor })` | `{ ok: true, movements }` \| `{ ok: false, conflicts: { productId, requested, available }[] }` | Pagos                    |
-| `restoreForOrder(deps, { orderId, actor })`                    | `{ movements }` (restaura exactamente lo descontado por `sale` en ese pedido)                  | Pedidos (y Operación vía Pedidos) |
-| ~~`getAvailability(productIds)`~~ (no implementada, ver §9)    | `Map<productId, { onHand, lowStockThreshold }>`                                                | —                        |
+| Función                                                        | Devuelve                                                                                       | Usada por                                                                            |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `discountForOrder(deps, { orderId, paymentId, lines, actor })` | `{ ok: true, movements }` \| `{ ok: false, conflicts: { productId, requested, available }[] }` | Pagos                                                                                |
+| `restoreForOrder(deps, { orderId, actor })`                    | `{ movements }` (restaura exactamente lo descontado por `sale` en ese pedido)                  | Pedidos (y Operación vía Pedidos)                                                    |
+| ~~`getAvailability(productIds)`~~ (no implementada, ver §9)    | `Map<productId, { onHand, lowStockThreshold }>`                                                | —                                                                                    |
 | `availabilityLevel(onHand, threshold)`                         | `"available" \| "low" \| "out"` (pura)                                                         | Exportada por `inventory` (Catálogo y Pedidos consultan `on_hand` en su propio repo) |
-| `STOCK_MOVEMENT_REASONS`, `type StockMovementReason`           | constantes `as const` (en `@repo/shared`)                                                      | Schemas y tipos          |
+| `STOCK_MOVEMENT_REASONS`, `type StockMovementReason`           | constantes `as const` (en `@repo/shared`)                                                      | Schemas y tipos                                                                      |
 
 `discountForOrder` ordena las líneas por `productId` (R-INV-04). La restauración es idempotente: si ya existe un `cancellation_restore` para el pedido, no vuelve a restaurar.
 

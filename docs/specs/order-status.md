@@ -98,7 +98,7 @@ No expone procedimientos tRPC. API interna (vía `index.ts`), pura y sin depende
 | `assertTransition({ from, to, actorRole, isOwner, fulfillment })`     | `void` o lanza `AppError("CONFLICT")` con `reason: "INVALID_TRANSITION"` | Servicios antes del _compare-and-set_       |
 | `allowedTransitions({ status, actorRole, isOwner, fulfillment })`     | `OrderStatus[]`                                                          | Botones del backoffice (`operations.order`) |
 | `statusLabel(status)`                                                 | `string` (español)                                                       | Respuestas de seguimiento y bandeja         |
-| `ORDER_STATUSES`, `type OrderStatus`, `ACTOR_ROLES`, `type ActorRole` | constantes `as const` (definidas en `@repo/shared`)                  | Schemas zod y tipos                         |
+| `ORDER_STATUSES`, `type OrderStatus`, `ACTOR_ROLES`, `type ActorRole` | constantes `as const` (definidas en `@repo/shared`)                      | Schemas zod y tipos                         |
 
 Las listas de estados y etiquetas que necesitan los clientes se exponen como valores en `@repo/shared` (los clientes no importan valores de `@repo/api`), o se entregan ya resueltas en las respuestas (`statusLabel`).
 
