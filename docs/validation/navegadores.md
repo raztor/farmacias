@@ -55,7 +55,7 @@ Los proyectos `*-chrome` y `*-edge` solo existen con `E2E_BRANDED_BROWSERS=1` (C
 
 ## Limitaciones
 
-- **Firefox local:** el binario de Firefox de Playwright 1.64.1 termina al iniciar en macOS 27.0.1 («Could not find profile folder»), aun con un perfil propio y fuera del sandbox; no es un problema de la app. Se cubre en CI (Ubuntu). Pendiente: anotar aquí el resultado de la primera ejecución de CI del PR #37.
+- **Firefox local:** el binario de Firefox de Playwright 1.64.1 termina al iniciar en macOS 27.0.1 («Could not find profile folder»), aun con un perfil propio y fuera del sandbox; no es un problema de la app. Se cubre en CI (Ubuntu). Pendiente: anotar aquí el resultado de la corrida de CI tras el merge del PR #37 (`2f61d60`).
 - **Chrome y Edge de marca:** no están instalados en el equipo local; se cubren en CI.
 - **Versión N-1** de cada navegador: no automatizada (ver arriba).
 - Dispositivos físicos: no se probaron; la emulación de Playwright reproduce viewport, densidad, táctil y user agent, pero no el navegador real del teléfono.

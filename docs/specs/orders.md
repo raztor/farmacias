@@ -85,7 +85,7 @@ type OrderSummary = {
   code: string;
   status: OrderStatus;
   statusLabel: string; // etiqueta en español
-  fulfillment: "pickup" | "delivery";
+  fulfillment: "pickup" | "delivery" | null; // null solo si se canceló un borrador sin modalidad
   totalClp: number;
   version: number;
   updatedAt: Date;

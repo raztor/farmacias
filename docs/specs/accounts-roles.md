@@ -66,11 +66,12 @@ Better Auth (HTTP, no tRPC):
 
 tRPC:
 
-| Procedimiento     | Tipo     | Acceso  | Entrada                                                         | Salida                               | Errores                                                                                     |
-| ----------------- | -------- | ------- | --------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `user.me`         | query    | sesión  | —                                                               | `{ id, email, name, role }`          | `UNAUTHORIZED`                                                                              |
-| `admin.listUsers` | query    | `admin` | `{ search?: string (0..100), cursor?, limit? }`                 | `{ items: AdminUser[], nextCursor }` | `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`                                                  |
-| `admin.setRole`   | mutation | `admin` | `{ userId: string, role: "resident" \| "operator" \| "admin" }` | `AdminUser`                          | `UNAUTHORIZED`, `FORBIDDEN` (no admin o quitarse su propio rol), `NOT_FOUND`, `BAD_REQUEST` |
+| Procedimiento        | Tipo     | Acceso  | Entrada                                                         | Salida                                                                      | Errores                                                                                     |
+| -------------------- | -------- | ------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `user.me`            | query    | sesión  | —                                                               | `UserProfile`: `{ id, email, name, image, role, emailVerified, createdAt }` | `UNAUTHORIZED`                                                                              |
+| `user.updateProfile` | mutation | sesión  | `{ name: string }` (`updateProfileSchema`)                      | `UserProfile`                                                               | `UNAUTHORIZED`, `BAD_REQUEST`                                                               |
+| `admin.listUsers`    | query    | `admin` | `{ search?: string (0..100), cursor?, limit? }`                 | `{ items: AdminUser[], nextCursor }`                                        | `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`                                                  |
+| `admin.setRole`      | mutation | `admin` | `{ userId: string, role: "resident" \| "operator" \| "admin" }` | `AdminUser`                                                                 | `UNAUTHORIZED`, `FORBIDDEN` (no admin o quitarse su propio rol), `NOT_FOUND`, `BAD_REQUEST` |
 
 Guardas exportadas por `packages/api/src/trpc`: `publicProcedure`, `protectedProcedure`, `residentProcedure`, `operatorProcedure`, `adminProcedure`. El contexto de todo procedimiento con sesión incluye `ctx.role` (rol efectivo). Helpers puros en `@repo/shared`: `isRole`, `toRole(valor)` (normaliza; desconocido → `resident`), `isResident`, `isOperational` (operator o admin), `isAdmin`, `can(role, recurso, acción)`, `ROLE_LABELS` (Persona inscrita, Operario, Administrador) y los mensajes `INVALID_CREDENTIALS_MESSAGE`, `RESIDENT_APP_ONLY_MESSAGE`, `BACKOFFICE_ONLY_MESSAGE`.
 

@@ -47,6 +47,7 @@ Qué se decidió, en una o dos frases claras.
 
 ## Índice
 
-| N.º                               | Título            | Estado   |
-| --------------------------------- | ----------------- | -------- |
-| [0001](0001-stack-y-versiones.md) | Stack y versiones | Aceptado |
+| N.º                                             | Título                                                         | Estado   |
+| ----------------------------------------------- | -------------------------------------------------------------- | -------- |
+| [0001](0001-stack-y-versiones.md)               | Stack y versiones                                              | Aceptado |
+| [0002](0002-clientes-expo-universal-y-admin.md) | Clientes: app Expo universal para vecinos y backoffice Next.js | Aceptado |

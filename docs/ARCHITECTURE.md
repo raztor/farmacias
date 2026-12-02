@@ -60,14 +60,14 @@ Cómo llega cada cliente a la API:
 
 ### Apps
 
-| Workspace        | Paquete           | Puerto | Responsabilidad                                      |
-| ---------------- | ----------------- | -----: | ---------------------------------------------------- |
-| `apps/server`    | `@repo/server`    |   4000 | Host HTTP: Fastify, Better Auth, tRPC, health checks |
-| `apps/worker`    | `@repo/worker`    |   4100 | Procesa colas BullMQ (emails). `/health` en 4100     |
-| `apps/admin`     | `@repo/admin`     |   3001 | Backoffice solo para rol `admin`                     |
-| `apps/mobile`    | `@repo/mobile`    |   8081 | App para vecinos: iOS, Android y web (Expo)          |
-| `apps/storybook` | `@repo/storybook` |   6006 | Catálogo de `@repo/ui`                               |
-| `apps/e2e`       | `@repo/e2e`       |      — | Playwright: E2E de admin y de la web de la app       |
+| Workspace        | Paquete           | Puerto | Responsabilidad                                                                                  |
+| ---------------- | ----------------- | -----: | ------------------------------------------------------------------------------------------------ |
+| `apps/server`    | `@repo/server`    |   4000 | Host HTTP: Fastify, Better Auth, tRPC, health checks                                             |
+| `apps/worker`    | `@repo/worker`    |   4100 | Procesa colas BullMQ (emails). `/health` en 4100                                                 |
+| `apps/admin`     | `@repo/admin`     |   3001 | Backoffice de operación y administración (`operator` y `admin`; Usuarios/Auditoría solo `admin`) |
+| `apps/mobile`    | `@repo/mobile`    |   8081 | App para vecinos: iOS, Android y web (Expo)                                                      |
+| `apps/storybook` | `@repo/storybook` |   6006 | Catálogo de `@repo/ui`                                                                           |
+| `apps/e2e`       | `@repo/e2e`       |      — | Playwright: E2E de admin y de la web de la app                                                   |
 
 ### Packages (API pública = `package.json#exports`)
 
@@ -113,15 +113,14 @@ Los paquetes internos se consumen **como código fuente TypeScript** (no se comp
 - `QUEUE_NAMES` (`{ email: "email" }`), schemas zod de cada job (`emailJobSchema`: unión discriminada por `type`, p. ej. `"welcome"`).
 - `createQueueClient({ redisUrl, logger?, timeoutMs?, prefix? })` → `{ enqueue(queue, payload, opts?), ping(), close() }`. `enqueue` valida el payload con zod, aplica reintentos con backoff exponencial por defecto, devuelve `{ id, queue, name }` y envuelve los errores en `AppError("INTERNAL")`. `ping()` devuelve `Promise<boolean>` y nunca rechaza (sirve directo para `/ready`). Para evitar duplicados al reintentar, pasar un `jobId` determinista (p. ej. `welcome:<userId>`).
 - `createWorker({ queue, redisUrl, concurrency?, logger?, prefix?, process })` → `Worker` de BullMQ que valida el payload antes de llamar a `process(payload, { job, logger, signal })`.
-- Re-exporta `UnrecoverableError` de BullMQ para que las apps no importen `bullmq` directamente.
-- ⚠️ **Pendiente:** BullMQ 6 declara `ioredis` como _peer_ opcional y todavía no está en el catálogo. Hasta agregarlo (catálogo + `dependencies` de `@repo/queue`), toda conexión a Redis falla: `/ready` del server responde 503, los emails de bienvenida no se encolan y el worker se detiene en su chequeo inicial con un log `fatal`.
+- Re-exporta `UnrecoverableError` de BullMQ para que las apps no importen `bullmq` directamente. Usa `ioredis` (declarado en el catálogo y como dependencia de `@repo/queue`) como driver de Redis.
 
 #### `@repo/api` — tRPC (lógica de negocio)
 
 - `appRouter`, `type AppRouter`, `type RouterInputs`, `type RouterOutputs`, `createCaller`.
 - `createTRPCContext({ deps, headers, requestId })` donde `deps: ApiDependencies = { db, auth, queue, logger }`. `auth` es estructural (`SessionResolver`: `{ api: { getSession({ headers }) } }`); la instancia de `createAuth` lo satisface y los tests usan un falso mínimo. Los errores de validación llegan al cliente en `data.zodError`.
-- Procedimientos: `publicProcedure`, `protectedProcedure` (requiere sesión), `adminProcedure` (rol `admin`). Un middleware traduce `AppError` → `TRPCError`.
-- Módulos: `health` (`health.ping` → `{ status: "ok", time }`, `time` en ISO 8601), `user` (`user.me`, `user.updateProfile`), `admin` (`admin.stats`, `admin.listUsers`, `admin.setRole`).
+- Procedimientos: `publicProcedure`, `protectedProcedure` (requiere sesión), `residentProcedure` (rol `resident`), `operatorProcedure` (rol `operator` o `admin`) y `adminProcedure` (rol `admin`). Un middleware traduce `AppError` → `TRPCError`.
+- Módulos base: `health` (`health.ping` → `{ status: "ok", time }`, `time` en ISO 8601), `user` (`user.me`, `user.updateProfile`), `admin` (`admin.stats`, `admin.listUsers`, `admin.setRole`), más los módulos del dominio detallados en [§ Dominio](#dominio) (`catalog`, `orders`, `payments`, `operations`, `tracking`, `audit`).
 - Los clientes (admin y mobile) solo importan **tipos** de `@repo/api` (`type AppRouter`, `type RouterOutputs`…), nunca valores.
 
 #### `@repo/tailwind-config` y `@repo/ui`

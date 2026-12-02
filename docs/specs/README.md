@@ -99,18 +99,17 @@ flowchart LR
   A --> TRPC
   TRPC --> CAT & ORD & PAY & OPS & TRK & AUD & ADM
   ORD --> OST
+  ORD --> INV
+  ORD --> AUD
   OPS --> OST
+  OPS --> ORD
   TRK --> OST
+  TRK --> ORD
   PAY --> GW
   PAY --> INV
   PAY --> OST
-  ORD --> INV
-  OPS --> INV
-  CAT --> INV
-  PAY --> AUD
-  OPS --> AUD
+  PAY --> ORD
   INV --> AUD
-  ADM --> AUD
   CAT & ORD & PAY & INV & OPS & TRK & AUD & ADM --> DB
   AUTH --> DB
 ```
