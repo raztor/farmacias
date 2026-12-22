@@ -81,7 +81,7 @@ catalog:
   "@tanstack/react-query": ^5.105.0
 
   # --- Auth -----------------------------------------------------------------
-  better-auth: ^1.7.14
+  better-auth: ^1.7.16
   "@better-auth/core": ^1.7.14
   "@better-auth/expo": ^1.7.14
 
